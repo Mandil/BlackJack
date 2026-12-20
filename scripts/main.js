@@ -80,7 +80,7 @@ class Player {
 
 // All 52 cards live in one sprite sheet (images/cards.jpg), so the browser
 // downloads a single file. Columns: A..K, rows: Clubs, Diamonds, Hearts, Spades.
-const SPRITE_URL = 'images/cards.jpg';
+const SPRITE_URL = 'images/cards.jpg?v=3'; // keep in step with index.html and main.css
 const SPRITE_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SPRITE_SUITS = 'CDHS';
 
@@ -222,6 +222,8 @@ const playGame = ()=>{
 }
 
 $(()=> {
+  // Play starts enabled in the HTML, so the page still works if this script is ever stale.
+  $('.play').prop('disabled', true).text('Loading…');
   loadCards(()=> $('.play').prop('disabled', false).text('Play'));
   $('.play').on('click', ()=> playGame());
 });

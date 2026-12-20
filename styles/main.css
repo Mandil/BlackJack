@@ -198,7 +198,7 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
   height: var(--card-h);
   aspect-ratio: 196 / 300;
   border-radius: calc(var(--card-h) * .06);
-  background: #fff url("../images/cards.jpg") no-repeat;
+  background: #fff url("../images/cards.jpg?v=3") no-repeat;
   background-size: 1300% 400%;
   background-position: calc(var(--col) * 100% / 12) calc(var(--row) * 100% / 3);
   box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.15);

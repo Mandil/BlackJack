@@ -4,17 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BlackJack</title>
-    <link rel="preload" href="images/cards.jpg" as="image">
-    <link rel="stylesheet" href="styles/main.css">
+    <!-- Bump ?v= on every change: GitHub Pages lets browsers reuse files for 10 min,
+         so without it a refresh can mix new HTML with an old script. -->
+    <link rel="preload" href="images/cards.jpg?v=3" as="image">
+    <link rel="stylesheet" href="styles/main.css?v=3">
     <script src="scripts/vendor/jquery-3.3.1.min.js"></script>
-    <script type="text/javascript" src="scripts/main.js"></script>
+    <script type="text/javascript" src="scripts/main.js?v=3"></script>
   </head>
   <body>
     <header class="title">
       <h1>BlackJack</h1>
       <h2>by Mandil</h2>
     </header>
-    <button class="play" type="button" name="button" disabled>Loading…</button>
+    <button class="play" type="button" name="button">Play</button>
     <div hidden class="game">
       <div class="table">
         <section class="hand computer">
