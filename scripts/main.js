@@ -64,8 +64,13 @@ class Player {
     this.cards = [];
   }
 
+  // Best blackjack total: one Ace counts as 11 when that doesn't bust.
   score(){
-    return this.cards.reduce((sum, card) =>  sum + card.value, 0)
+    let total = this.cards.reduce((sum, card) =>  sum + card.value, 0);
+    if (this.hasAce() && total + 10 <= 21) {
+      total += 10;
+    }
+    return total;
   }
 
   hasAce(){
@@ -103,28 +108,32 @@ class Game {
     $('.again').hide();
     $('.score').empty();
     $('.cardsdeck').empty();
-    this.hit();
+    this.dealToPlayer();
     this.dealer.cards.push(this.drawCard());
-    this.hit();
+    this.dealToPlayer();
     this.dealer.cards.push(this.drawCard());
-    $('.computer .score').text(`Score: ${this.dealer.cards[0].value}`);
-    $('.computer p').append(`<strong>${this.dealer.cards[0].cardStringifyed()}</strong>`);
-    $('.computer .cardsdeck').append(`<img src="images/PNG/${this.dealer.cards[0].image}.png" alt="${this.dealer.cards[0].image}">`);
+    const upCard = this.dealer.cards[0];
+    $('.computer .score').text(`Score: ${upCard.sign === 'Ace' ? 11 : upCard.value}`);
+    $('.computer p').append(`<strong>${upCard.cardStringifyed()}</strong>`);
+    $('.computer .cardsdeck').append(`<img src="images/PNG/${upCard.image}.png" alt="${upCard.image}">`);
 
+    // Natural 21 (Ace + ten-value card): checked only once both hands are dealt.
+    if (this.player.score() === 21) {
+      this.stand();
+    }
   }
 
-  hit(){
+  dealToPlayer(){
     let card = this.drawCard();
     this.player.cards.push(card);
     $('.user p').append(`<strong>${card.cardStringifyed()}</strong>`);
     $('.user .cardsdeck').append(`<img src="images/PNG/${card.image}.png" alt="${card.image}">`);
-    let score = this.player.score();
-    if (this.player.hasAce()) {
-      $('.user .score').text(`Score: ${score} or ${score + 10}`);
+    $('.user .score').text(`Score: ${this.player.score()}`);
+  }
 
-    } else {
-      $('.user .score').text(`Score: ${score}`);
-    }
+  hit(){
+    this.dealToPlayer();
+    let score = this.player.score();
 
     if(score > 21){
       this.gameOver();
@@ -155,9 +164,6 @@ class Game {
 
   stand(){
     $('.hit').hide();
-    if (this.player.hasAce() && this.player.score() < 11) {
-
-    }
     $('.computer p').append(`<strong>${this.dealer.cards[1].cardStringifyed()}</strong>`);
     $('.computer .cardsdeck').append(`<img src="images/PNG/${this.dealer.cards[1].image}.png" alt="${this.dealer.cards[1].image}">`);
     $('.computer .score').text(`Score: ${this.dealer.score()}`);

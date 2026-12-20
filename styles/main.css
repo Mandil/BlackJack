@@ -1,13 +1,274 @@
-body{
-  background: teal;
+/* ---------- Base ---------- */
+:root {
+  --felt: #1f7a45;
+  --felt-dark: #0b3d22;
+  --gold: #e3c16f;
+  --gold-dark: #a8832f;
+  --cream: #fdf6e3;
+  --rail: #4a2c17;
+  --serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
-img{
-  max-height: 200px;
-  margin: 10px;
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { height: 100%; background: var(--felt-dark); }
+
+/* One screen tall: the table fills what is left and the cards scale to fit,
+   so the page never needs to scroll. */
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  font-family: var(--sans);
+  color: var(--cream);
+  /* felt: faint noise over a radial gradient */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 35%, #2a9457 0%, var(--felt) 40%, var(--felt-dark) 100%);
 }
-.card{
-  display: inline;
+
+/* keep the HTML hidden attribute working on buttons (jQuery show/hide still wins) */
+button[hidden] { display: none; }
+
+/* ---------- Header ---------- */
+.title { flex: none; text-align: center; margin-bottom: 8px; }
+
+.title h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, min(8vw, 6vh), 3.4rem);
+  line-height: 1.1;
+  letter-spacing: .04em;
+  color: var(--gold);
+  text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 18px rgba(227,193,111,.25);
 }
-strong{
-  margin-right: 10px;
+
+.title h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: normal;
+  font-size: .9rem;
+  color: rgba(253,246,227,.7);
+}
+
+/* ---------- Buttons ---------- */
+button {
+  min-height: 46px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 2px solid var(--gold);
+  font: 700 1rem/1 var(--sans);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--cream);
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.35);
+  transition: transform .08s ease, filter .15s ease, box-shadow .08s ease;
+}
+button:hover { filter: brightness(1.12); }
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.35); }
+button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
+.hit   { background: linear-gradient(#2fa463, #17693b); }
+.stand { background: linear-gradient(#c23a3a, #7e1a1a); }
+
+.again, .play {
+  background: linear-gradient(#f2d488, var(--gold-dark));
+  color: #3a2608;
+  border-color: #fff1c4;
+}
+
+/* Play button: a big casino chip, centred on the felt */
+.play {
+  margin: auto 0;
+  width: 150px;
+  height: 150px;
+  padding: 0;
+  border-radius: 50%;
+  border: 8px dashed #fff1c4;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  box-shadow: 0 0 0 6px var(--gold-dark), 0 10px 24px rgba(0,0,0,.5);
+}
+
+/* ---------- Table ---------- */
+.game {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 900px;
+}
+
+.table {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 24px;
+  border: 8px solid var(--rail);
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.07), rgba(0,0,0,.12));
+  box-shadow:
+    inset 0 0 0 2px rgba(227,193,111,.35),
+    inset 0 0 40px rgba(0,0,0,.45),
+    0 0 0 2px #2b180b,
+    0 14px 32px rgba(0,0,0,.5);
+}
+
+/* ---------- Hands ---------- */
+.hand {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid rgba(227,193,111,.35);
+  border-radius: 16px;
+  background: rgba(0,0,0,.12);
+}
+
+.hand-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hand h4 {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #2b1b05;
+  font-size: .75rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.score {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.55);
+  border: 1px solid rgba(253,246,227,.35);
+  color: var(--cream);
+  font-size: .95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.score:empty { display: none; }
+
+/* The card row takes all space left in its hand; cards size from it
+   (cqh = row height, cqw = row width, so long hands still fit on phones). */
+.cardsdeck {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cardsdeck img {
+  --card-h: min(100cqh, 150px, 30cqw);
+  height: var(--card-h);
+  width: auto;
+  border-radius: calc(var(--card-h) * .06);
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.15);
+  animation: deal .25s ease-out both;
+}
+
+/* overlap cards like a fanned hand */
+.cardsdeck img + img { margin-left: calc(var(--card-h) * -.25); }
+
+@keyframes deal {
+  from { opacity: 0; transform: translateY(-14px) scale(.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Result ---------- */
+/* Space is always reserved so the cards don't resize when the round ends. */
+.result {
+  flex: none;
+  align-self: center;
+  margin: 0;
+  min-height: calc(1.2em + 16px);
+  padding: 8px 24px;
+  line-height: 1.2;
+  border-radius: 999px;
+  border: 2px solid var(--gold);
+  background: rgba(0,0,0,.55);
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 4.5vw, 1.6rem);
+  color: var(--gold);
+  text-shadow: 0 2px 0 rgba(0,0,0,.5);
+  animation: pop .3s ease-out;
+}
+.result:empty { visibility: hidden; }
+
+@keyframes pop {
+  from { transform: scale(.8); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+/* ---------- Actions ---------- */
+/* One row on every screen, so Hit+Stand and Play Again take the same height. */
+.actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.actions button { flex: 1 1 0; max-width: 220px; }
+
+@media (min-width: 560px) {
+  body { padding: 16px 16px 20px; }
+  .title { margin-bottom: 12px; }
+  .table { gap: 12px; padding: 18px 24px; border-width: 12px; border-radius: 36px; }
+  .hand { padding: 10px 12px 14px; gap: 10px; }
+  .hand h4 { font-size: .8rem; padding: 5px 14px; }
+  .score { font-size: 1rem; padding: 5px 14px; }
+}
+
+/* Short screens (phone in landscape): drop the subtitle to give cards room */
+@media (max-height: 520px) {
+  .title h2 { display: none; }
+  .title { margin-bottom: 4px; }
+  .table { gap: 6px; padding: 6px 10px; }
+  .hand { padding: 4px 8px; gap: 4px; }
+  button { min-height: 40px; }
+}
+
+/* Short and wide (phone in landscape): hands side by side, result and buttons below */
+@media (max-height: 520px) and (orientation: landscape) {
+  .title h1 { font-size: 1.4rem; }
+  .table {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "dealer player" "result actions";
+    align-items: center;
+  }
+  .computer { grid-area: dealer; align-self: stretch; }
+  .user     { grid-area: player; align-self: stretch; }
+  .result   { grid-area: result; justify-self: center; }
+  .actions  { grid-area: actions; }
+  .hand { height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardsdeck img, .result { animation: none; }
+  button { transition: none; }
 }
