@@ -27,7 +27,8 @@ A simple browser blackjack game against the dealer, built with HTML, CSS, JavaSc
 - `styles/main.css`: the table styling, which fits one screen on phone and desktop
 - `scripts/main.js`: the game logic (`Card`, `Deck`, `Player` and `Game` classes)
 - `scripts/vendor/`: jQuery 3.3.1, kept locally so the game loads fast and works offline
-- `images/PNG/`: card images, sized 300px tall to load quickly
+- `images/cards.jpg`: all 52 cards in one sprite sheet (13 columns A to K; rows Clubs, Diamonds, Hearts, Spades), so the browser downloads a single file
+- `images/PNG/`: unused extra artwork (card backs, honour cards)
 
 ## License
 

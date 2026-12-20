@@ -98,6 +98,16 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
   box-shadow: 0 0 0 6px var(--gold-dark), 0 10px 24px rgba(0,0,0,.5);
 }
 
+/* While the card sprite downloads: smaller text, dimmed and gently pulsing */
+.play:disabled {
+  font-size: 1.1rem;
+  cursor: progress;
+  filter: saturate(.6) brightness(.85);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse { to { opacity: .6; } }
+
 /* ---------- Table ---------- */
 .game {
   flex: 1 1 0;
@@ -180,18 +190,23 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
   align-items: center;
 }
 
-.cardsdeck img {
+/* Each card is one tile of the sprite sheet: 13 columns x 4 rows,
+   picked with --col / --row set by main.js. */
+.cardsdeck .card {
   --card-h: min(100cqh, 150px, 30cqw);
+  flex: none;
   height: var(--card-h);
-  width: auto;
+  aspect-ratio: 196 / 300;
   border-radius: calc(var(--card-h) * .06);
-  background: #fff;
+  background: #fff url("../images/cards.jpg") no-repeat;
+  background-size: 1300% 400%;
+  background-position: calc(var(--col) * 100% / 12) calc(var(--row) * 100% / 3);
   box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.15);
   animation: deal .25s ease-out both;
 }
 
 /* overlap cards like a fanned hand */
-.cardsdeck img + img { margin-left: calc(var(--card-h) * -.25); }
+.cardsdeck .card + .card { margin-left: calc(var(--card-h) * -.25); }
 
 @keyframes deal {
   from { opacity: 0; transform: translateY(-14px) scale(.96); }
@@ -269,6 +284,6 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cardsdeck img, .result { animation: none; }
+  .cardsdeck .card, .result, .play:disabled { animation: none; }
   button { transition: none; }
 }

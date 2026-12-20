@@ -78,11 +78,28 @@ class Player {
   }
 }
 
-const imagePath = (card) => `images/PNG/${card.image}.png`;
+// All 52 cards live in one sprite sheet (images/cards.jpg), so the browser
+// downloads a single file. Columns: A..K, rows: Clubs, Diamonds, Hearts, Spades.
+const SPRITE_URL = 'images/cards.jpg';
+const SPRITE_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SPRITE_SUITS = 'CDHS';
 
-// Fetch every card image in the background so dealing is instant.
-const preloadCards = () => {
-  new Deck().cards.forEach((card) => { new Image().src = imagePath(card); });
+const cardHtml = (card) => {
+  const col = SPRITE_RANKS.indexOf(card.image.slice(0, -1));
+  const row = SPRITE_SUITS.indexOf(card.image.slice(-1));
+  return `<div class="card" role="img" aria-label="${card.cardName()}" style="--col:${col};--row:${row}"></div>`;
+};
+
+// Keep Play disabled until the sprite has loaded, so every card shows instantly.
+// After 10 seconds Play is enabled anyway, so a slow network never blocks the game.
+const loadCards = (onReady) => {
+  let done = false;
+  const ready = () => { if (!done) { done = true; onReady(); } };
+  const img = new Image();
+  img.onload = ready;
+  img.onerror = ready;
+  img.src = SPRITE_URL;
+  setTimeout(ready, 10000);
 };
 
 class Game {
@@ -111,7 +128,7 @@ class Game {
   }
 
   showCard(side, card){
-    $(`.${side} .cardsdeck`).append(`<img src="${imagePath(card)}" alt="${card.cardName()}">`);
+    $(`.${side} .cardsdeck`).append(cardHtml(card));
   }
 
   round(){
@@ -205,6 +222,6 @@ const playGame = ()=>{
 }
 
 $(()=> {
-  preloadCards();
+  loadCards(()=> $('.play').prop('disabled', false).text('Play'));
   $('.play').on('click', ()=> playGame());
 });
