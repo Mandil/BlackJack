@@ -5,8 +5,8 @@ class Card {
     this.value = value;
     this.image = image;
   }
-  cardStringifyed(){
-    return `${this.sign} of ${this.suit}`
+  cardName(){
+    return `${this.sign} of ${this.suit}`;
   }
 }
 
@@ -78,6 +78,13 @@ class Player {
   }
 }
 
+const imagePath = (card) => `images/PNG/${card.image}.png`;
+
+// Fetch every card image in the background so dealing is instant.
+const preloadCards = () => {
+  new Deck().cards.forEach((card) => { new Image().src = imagePath(card); });
+};
+
 class Game {
   constructor() {
     this.deck = new Deck;
@@ -89,20 +96,26 @@ class Game {
   }
 
   playAgain(){
-    let numberOfCards = this.deck.cardCount();
-    if (numberOfCards < 16) {
+    if (this.deck.cardCount() < 16) {
       this.deck = new Deck;
     }
     this.round();
   }
 
+  // A fresh deck if this one runs out mid-round, instead of drawing "undefined".
   drawCard(){
-    return this.deck.cards.pop()
+    if (this.deck.cardCount() === 0) {
+      this.deck = new Deck;
+    }
+    return this.deck.drawCard();
+  }
+
+  showCard(side, card){
+    $(`.${side} .cardsdeck`).append(`<img src="${imagePath(card)}" alt="${card.cardName()}">`);
   }
 
   round(){
     $('.result').empty();
-    $('.cards').empty();
     $('.hit').show();
     $('.stand').show();
     $('.again').hide();
@@ -114,8 +127,7 @@ class Game {
     this.dealer.cards.push(this.drawCard());
     const upCard = this.dealer.cards[0];
     $('.computer .score').text(`Score: ${upCard.sign === 'Ace' ? 11 : upCard.value}`);
-    $('.computer p').append(`<strong>${upCard.cardStringifyed()}</strong>`);
-    $('.computer .cardsdeck').append(`<img src="images/PNG/${upCard.image}.png" alt="${upCard.image}">`);
+    this.showCard('computer', upCard);
 
     // Natural 21 (Ace + ten-value card): checked only once both hands are dealt.
     if (this.player.score() === 21) {
@@ -126,9 +138,14 @@ class Game {
   dealToPlayer(){
     let card = this.drawCard();
     this.player.cards.push(card);
-    $('.user p').append(`<strong>${card.cardStringifyed()}</strong>`);
-    $('.user .cardsdeck').append(`<img src="images/PNG/${card.image}.png" alt="${card.image}">`);
+    this.showCard('user', card);
     $('.user .score').text(`Score: ${this.player.score()}`);
+  }
+
+  // Turn over the dealer's face-down second card.
+  revealHoleCard(){
+    this.showCard('computer', this.dealer.cards[1]);
+    $('.computer .score').text(`Score: ${this.dealer.score()}`);
   }
 
   hit(){
@@ -136,6 +153,7 @@ class Game {
     let score = this.player.score();
 
     if(score > 21){
+      this.revealHoleCard();
       this.gameOver();
     } else if (score === 21) {
       this.stand();
@@ -147,15 +165,17 @@ class Game {
     let dealerScore = this.dealer.score();
     let result;
     if (playerScore > 21) {
-      result = 'Player loose!';
-    } else if (dealerScore > 21 || playerScore > dealerScore) {
-      result = 'Player win!';
+      result = 'Bust! Player loses!';
+    } else if (dealerScore > 21) {
+      result = 'Dealer busts! Player wins!';
+    } else if (playerScore > dealerScore) {
+      result = 'Player wins!';
     } else if (playerScore === dealerScore){
-      result = 'No winners!'
-    } else if (playerScore < dealerScore) {
-      result = 'Player loose!';
+      result = 'Push! It\'s a tie.';
+    } else {
+      result = 'Player loses!';
     }
-    $('.result').append(result);
+    $('.result').text(result);
     $(':button').hide();
     $('.again').show();
     this.player.cards = [];
@@ -164,16 +184,12 @@ class Game {
 
   stand(){
     $('.hit').hide();
-    $('.computer p').append(`<strong>${this.dealer.cards[1].cardStringifyed()}</strong>`);
-    $('.computer .cardsdeck').append(`<img src="images/PNG/${this.dealer.cards[1].image}.png" alt="${this.dealer.cards[1].image}">`);
-    $('.computer .score').text(`Score: ${this.dealer.score()}`);
+    this.revealHoleCard();
     while(this.dealer.score() < 17){
       let card = this.drawCard();
       this.dealer.cards.push(card);
+      this.showCard('computer', card);
       $('.computer .score').text(`Score: ${this.dealer.score()}`);
-      $('.computer p').append(`<strong>${card.cardStringifyed()}</strong>`);
-      $('.computer .cardsdeck').append(`<img src="images/PNG/${card.image}.png" alt="${card.image}">`);
-
     }
     this.gameOver();
   }
@@ -188,4 +204,7 @@ const playGame = ()=>{
   $('.again').on('click', ()=> game.playAgain());
 }
 
-$(()=> $('.play').on('click', ()=> playGame()));
+$(()=> {
+  preloadCards();
+  $('.play').on('click', ()=> playGame());
+});
